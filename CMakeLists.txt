@@ -376,8 +376,8 @@ if (USE_ACCEL STREQUAL "hip")
   find_package(hip CONFIG REQUIRED HINTS ${ROCM_PATH})
 
   message(STATUS "Build with HIP ${hip_VERSION}")
-  if (hip_VERSION LESS 4.4.0)
-    message(FATAL_ERROR "HIP version >= 4.4.0 is required.")
+  if (hip_VERSION LESS 6.3.0)
+    message(FATAL_ERROR "HIP version >= 6.3.0 is required.")
   endif ()
 
   set(ACC_ARCH_NUMBER ${GPU_ARCH_NUMBER_${WITH_GPU}})
