@@ -8,11 +8,11 @@ on:
 
 env:
   LIBXS_GIT_REPOSITORY: https://github.com/hfp/libxs.git
-  LIBXS_GIT_TAG: 03cf96daacd338d15af1257a06f6404df65bdf31
+  LIBXS_GIT_TAG: de26d29eda689ace57df39c83a9fa9f81ddd5494
   LIBXSTREAM_GIT_REPOSITORY: https://github.com/hfp/libxstream.git
-  LIBXSTREAM_GIT_TAG: 5c95bc640412a4449465db64071874d48e18341c
+  LIBXSTREAM_GIT_TAG: 7247629116ab64859cf748b9b23bca46d423dfb0
   LIBXSMM_GIT_REPOSITORY: https://github.com/libxsmm/libxsmm.git
-  LIBXSMM_GIT_TAG: 3057b239c16994d307589e40e45f40857ad5f5b8
+  LIBXSMM_GIT_TAG: 3fcab121372a87be7f23f2455429fb661603285d
 
 jobs:
   ##################################################################################
