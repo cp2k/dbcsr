@@ -18,15 +18,19 @@ jobs:
   ##################################################################################
   # Run pre-commit
   ##################################################################################
+  # no build container: the hooks install with pip, and they follow newer
+  # Python releases than the build environment has (black needs 3.11+)
   pre-commit:
     runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/cp2k/dbcsr-build-env-ubuntu-22.04:develop
     steps:
     - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        # cmake-format 0.6.13 (unmaintained) fails with Python 3.15's re.Scanner
+        python-version: '3.14'
     - name: Run pre-commit
       run: |
-        git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        pip install pre-commit
         pre-commit run --all-files || ( git status --short ; git diff ; exit 1 )
 
   ##################################################################################
