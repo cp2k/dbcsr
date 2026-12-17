@@ -184,16 +184,17 @@ if (USE_LIBXS)
   get_target_property(_libxs_incdirs libxs::libxs INTERFACE_INCLUDE_DIRECTORIES)
   # only the package found, as another LIBXS may be installed as well
   find_path(
-    DBCSR_LIBXS_JIT_DIR "libxs_jit.F"
+    _libxs_jit_dir "libxs_jit.F"
     PATHS ${_libxs_incdirs}
     PATH_SUFFIXES libxs
-    NO_DEFAULT_PATH)
-  if (NOT DBCSR_LIBXS_JIT_DIR)
+    NO_DEFAULT_PATH NO_CACHE)
+  if (NOT _libxs_jit_dir)
     message(FATAL_ERROR "libxs_jit.F not found (libxs: ${libxs_DIR})")
   endif ()
   message(STATUS "Using libxs: ${libxs_DIR}")
-  message(STATUS "Compiling ${DBCSR_LIBXS_JIT_DIR}/libxs_jit.F")
-  target_sources(dbcsr PRIVATE "${DBCSR_LIBXS_JIT_DIR}/libxs_jit.F")
+  message(STATUS "Compiling ${_libxs_jit_dir}/libxs_jit.F")
+  target_sources(dbcsr PRIVATE "${_libxs_jit_dir}/libxs_jit.F")
+  unset(_libxs_jit_dir)
   unset(_libxs_incdirs)
 endif ()
 
