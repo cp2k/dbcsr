@@ -101,10 +101,10 @@ set(SUPPORTED_CUDA_ARCHITECTURES
 set(SUPPORTED_HIP_ARCHITECTURES Mi50 Mi100 Mi250 Mi300 Mi350)
 
 set(WITH_GPU
-    "B200"
+    "P100"
     CACHE
       STRING
-      "Select GPU arch. and embed parameters (default: CUDA/HIP=B200, OPENCL=all)"
+      "Select GPU arch. and embed parameters (default: CUDA/HIP=P100, OPENCL=all)"
 )
 set_property(CACHE WITH_GPU PROPERTY STRINGS ${SUPPORTED_CUDA_ARCHITECTURES}
                                      ${SUPPORTED_HIP_ARCHITECTURES})
@@ -115,7 +115,7 @@ if (NOT DEFINED WITH_GPU AND USE_ACCEL STREQUAL "opencl")
       ""
       CACHE
         STRING
-        "Select GPU arch. and embed parameters (default: CUDA/HIP=B200, OPENCL=all)"
+        "Select GPU arch. and embed parameters (default: CUDA/HIP=P100, OPENCL=all)"
         FORCE)
 endif ()
 
@@ -302,6 +302,7 @@ if (USE_ACCEL STREQUAL "cuda" OR USE_ACCEL STREQUAL "hip")
   set(GPU_ARCH_NUMBER_V100 70)
   set(GPU_ARCH_NUMBER_A100 80)
   set(GPU_ARCH_NUMBER_H100 90)
+  set(GPU_ARCH_NUMBER_B200 100)
   set(GPU_ARCH_NUMBER_Mi50 gfx906)
   set(GPU_ARCH_NUMBER_Mi100 gfx908)
   set(GPU_ARCH_NUMBER_Mi250 gfx90a)
