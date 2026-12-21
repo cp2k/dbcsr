@@ -27,8 +27,8 @@ MODULE dbcsr_mm_accdrv
                                acc_devmem_type
    USE dbcsr_acc_event, ONLY: acc_event_create, &
                               acc_event_destroy, &
-                              acc_event_query, &
                               acc_event_record, &
+                              acc_event_synchronize, &
                               acc_event_type, &
                               acc_stream_wait_event
    USE dbcsr_acc_hostmem, ONLY: acc_hostmem_allocate, &
@@ -111,6 +111,8 @@ MODULE dbcsr_mm_accdrv
    TYPE thread_private_type
       TYPE(stack_buffer_type), DIMENSION(:), POINTER     :: stack_buffers => Null()
       TYPE(dbcsr_memtype_type)                           :: memtype_cbuffer = dbcsr_memtype_type()
+      ! stack buffer used last (round-robin)
+      INTEGER                                            :: last_buffer = 0
       ! ensure that array-elements are on different cache lines
       INTEGER(kind=int_4), DIMENSION(64)                 :: padding = -1_int_4
    END TYPE thread_private_type
@@ -449,25 +451,23 @@ CONTAINS
                                                             stacked_datasize
       INTEGER, DIMENSION(:, :), POINTER                  :: stackbuf_hostmem_cropped
       TYPE(dbcsr_data_area_type), POINTER                :: a_area, b_area, c_area
-      TYPE(stack_buffer_type), DIMENSION(:), POINTER     :: stack_buffers
       TYPE(stack_buffer_type), POINTER                   :: stackbuf
+      TYPE(thread_private_type), POINTER                 :: thread_privates
 
-      NULLIFY (stackbuf, stackbuf_hostmem_cropped, stack_buffers)
+      NULLIFY (stackbuf, stackbuf_hostmem_cropped, thread_privates)
 
       ithread = 0
 !$    ithread = OMP_GET_THREAD_NUM()
-      stack_buffers => all_thread_privates(ithread)%stack_buffers
+      thread_privates => all_thread_privates(ithread)
 
       CALL timeset(routineN, error_handle)
 
-      DO WHILE (.NOT. ASSOCIATED(stackbuf))
-         DO i = 1, SIZE(stack_buffers)
-            IF (acc_event_query(stack_buffers(i)%calculated)) THEN
-               stackbuf => stack_buffers(i)
-               EXIT
-            END IF
-         END DO
-      END DO
+      ! The buffers of a thread share its stream, i.e., they complete in the order used.
+      ! Round-robin hence waits for the buffer that completes first (instead of polling).
+      i = MOD(thread_privates%last_buffer, SIZE(thread_privates%stack_buffers)) + 1
+      thread_privates%last_buffer = i
+      stackbuf => thread_privates%stack_buffers(i)
+      CALL acc_event_synchronize(stackbuf%calculated)
 
       stacked_datasize = this%product_wm%datasize
       CALL dbcsr_data_ensure_size(this%c_buffer, stacked_datasize, &

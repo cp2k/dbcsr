@@ -90,7 +90,7 @@
 
             <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
               <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
-                 title=" 0.0% of total for procedures.">28 statements</a>
+                 title=" 0.0% of total for procedures.">29 statements</a>
             </li>
 
             <li class="list-inline-item" id="source-file">
@@ -215,6 +215,7 @@ Cleans up after the DBCSR library.  Used to deallocate persistent objects.</p>
 <span class="w">      </span><span class="k">NULLIFY</span><span class="w"> </span><span class="p">(</span><span class="n">dbcsr_warn_hook</span><span class="p">)</span>
 <span class="w">      </span><span class="k">CALL </span><span class="n">dbcsr_mp_release</span><span class="p">(</span><span class="n">mp_env</span><span class="p">)</span>
 <span class="w">      </span><span class="k">CALL </span><span class="n">mp_comm_free</span><span class="p">(</span><span class="n">default_group</span><span class="p">)</span>
+<span class="w">      </span><span class="k">CALL </span><span class="n">mp_mem_pool_release</span><span class="p">()</span>
 <span class="cp">#if defined(__LIBXS)</span>
 <span class="w">      </span><span class="k">CALL </span><span class="n">libxs_finalize</span><span class="p">()</span>
 <span class="cp">#endif</span>

@@ -90,7 +90,7 @@
 
             <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
               <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
-                 title=" 0.0% of total for procedures.">27 statements</a>
+                 title=" 0.1% of total for procedures.">35 statements</a>
             </li>
 
             <li class="list-inline-item" id="source-file">
@@ -178,7 +178,7 @@ Prepares the DBCSR library for use.</p>
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-mp_comm~40"></span>
+              <span class="anchor" id="variable-mp_comm~25"></span>
               type(<a href='../type/mp_comm_type.html'>mp_comm_type</a>),
             </td>
 <td>intent(in)</td>
@@ -193,7 +193,7 @@ Prepares the DBCSR library for use.</p>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-io_unit~18"></span>
+              <span class="anchor" id="variable-io_unit~15"></span>
               integer,
             </td>
 <td>intent(in),</td>
@@ -208,7 +208,7 @@ Prepares the DBCSR library for use.</p>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-accdrv_active_device_id~4"></span>
+              <span class="anchor" id="variable-accdrv_active_device_id~3"></span>
               integer,
             </td>
 <td>intent(in),</td>
@@ -277,15 +277,25 @@ Prepares the DBCSR library for use.</p>
 <span class="w">      </span><span class="k">CALL </span><span class="n">libxs_init</span><span class="p">()</span>
 <span class="cp">#endif</span>
 
+<span class="w">      </span><span class="c">! Without a device, the host runs what the GPU backend would</span>
+<span class="w">      </span><span class="k">IF</span><span class="w"> </span><span class="p">(</span><span class="n">use_acc</span><span class="p">()</span><span class="w"> </span><span class="p">.</span><span class="nb">AND</span><span class="p">.</span><span class="w"> </span><span class="p">.</span><span class="nb">NOT</span><span class="p">.</span><span class="w"> </span><span class="nb">PRESENT</span><span class="p">(</span><span class="n">accdrv_active_device_id</span><span class="p">))</span><span class="w"> </span><span class="k">THEN</span>
+<span class="k">         IF</span><span class="w"> </span><span class="p">(</span><span class="n">dbcsr_acc_get_ndevices</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">THEN</span>
+<span class="k">            CALL </span><span class="n">dbcsr_set_config</span><span class="p">(</span><span class="n">run_on_gpu</span><span class="o">=</span><span class="p">.</span><span class="n">FALSE</span><span class="p">.)</span><span class="w"> </span><span class="c">! also the CPU defaults</span>
+<span class="w">            </span><span class="k">IF</span><span class="w"> </span><span class="p">(</span><span class="n">use_acc</span><span class="p">())</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="c">! enforced by the environment</span>
+<span class="w">               </span><span class="n">DBCSR_ABORT</span><span class="p">(</span><span class="s2">"dbcsr_init_lib: No recognized GPU devices"</span><span class="p">)</span>
+<span class="w">            </span><span class="k">ELSE IF</span><span class="w"> </span><span class="p">(</span><span class="n">mynode</span><span class="w"> </span><span class="p">.</span><span class="n">EQ</span><span class="p">.</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">THEN</span>
+<span class="k">               </span><span class="n">DBCSR_WARN</span><span class="p">(</span><span class="s2">"dbcsr_init_lib: No recognized GPU devices, running on the host"</span><span class="p">)</span>
+<span class="w">            </span><span class="k">END IF</span>
+<span class="k">         END IF</span>
+<span class="k">      END IF</span>
+
 <span class="w">      </span><span class="c">! Initialize Acc and set active device</span>
 <span class="w">      </span><span class="k">IF</span><span class="w"> </span><span class="p">(</span><span class="n">use_acc</span><span class="p">())</span><span class="w"> </span><span class="k">THEN</span>
 <span class="k">         IF</span><span class="w"> </span><span class="p">(</span><span class="nb">PRESENT</span><span class="p">(</span><span class="n">accdrv_active_device_id</span><span class="p">))</span><span class="w"> </span><span class="k">THEN</span>
 <span class="k">            CALL </span><span class="n">set_accdrv_active_device_id</span><span class="p">(</span><span class="n">accdrv_active_device_id</span><span class="p">)</span>
-<span class="w">         </span><span class="k">ELSEIF</span><span class="w"> </span><span class="p">(</span><span class="n">dbcsr_acc_get_ndevices</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">THEN</span>
+<span class="w">         </span><span class="k">ELSE</span>
 <span class="w">            </span><span class="c">! Use round-robin assignment per rank</span>
 <span class="w">            </span><span class="k">CALL </span><span class="n">set_accdrv_active_device_id</span><span class="p">(</span><span class="nb">MOD</span><span class="p">(</span><span class="n">mynode</span><span class="p">,</span><span class="w"> </span><span class="n">dbcsr_acc_get_ndevices</span><span class="p">()))</span>
-<span class="w">         </span><span class="k">ELSE</span>
-<span class="k">            </span><span class="n">DBCSR_ABORT</span><span class="p">(</span><span class="s2">"dbcsr_init_lib: No recognized GPU devices"</span><span class="p">)</span>
 <span class="w">         </span><span class="k">END IF</span>
 <span class="k">         CALL </span><span class="n">acc_init</span><span class="p">()</span>
 <span class="cp">#if defined(__DBCSR_ACC)</span>
