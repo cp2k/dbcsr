@@ -23,7 +23,7 @@ include(FetchContent)
 
 project(
   dbcsr
-  VERSION 2.10.0
+  VERSION 2.11.1
   DESCRIPTION "Distributed Block Compressed Sparse Row matrix library"
   HOMEPAGE_URL "https://dbcsr.cp2k.org"
   LANGUAGES Fortran C CXX
