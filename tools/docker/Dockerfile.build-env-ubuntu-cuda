@@ -51,8 +51,8 @@ RUN set -ex ; \
     apt-get install -y --no-install-recommends opencl-c-headers ocl-icd-libopencl1 ; \
     rm -rf /var/lib/apt/lists/*
 
-ARG libxs_version=03cf96daacd338d15af1257a06f6404df65bdf31
-ARG libxstream_version=5c95bc640412a4449465db64071874d48e18341c
+ARG libxs_version=2.0.0
+ARG libxstream_version=2.0.0
 
 RUN set -ex ; \
     curl -LsS https://github.com/hfp/libxs/archive/${libxs_version}.tar.gz | tar -xz -C /opt ; \
