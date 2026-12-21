@@ -209,11 +209,14 @@ if(USE_LIBXS)
   get_target_property(_libxs_incdirs libxs::libxs INTERFACE_INCLUDE_DIRECTORIES)
   # only the package found, as another LIBXS may be installed as well
   find_path(
-    _libxs_jit_dir "libxs_jit.F"
+    _libxs_jit_dir
+    "libxs_jit.F"
     PATHS ${_libxs_incdirs}
     PATH_SUFFIXES libxs
-    NO_DEFAULT_PATH NO_CACHE)
-  if (NOT _libxs_jit_dir)
+    NO_DEFAULT_PATH
+    NO_CACHE
+  )
+  if(NOT _libxs_jit_dir)
     message(FATAL_ERROR "libxs_jit.F not found (libxs: ${libxs_DIR})")
   endif()
   message(STATUS "Using libxs: ${libxs_DIR}")
