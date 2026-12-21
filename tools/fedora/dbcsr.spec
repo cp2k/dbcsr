@@ -11,7 +11,7 @@
 # OpenMPI is not available on i686
 %bcond openmpi %[ 0%{?__isa_bits} != 32 ]
 
-%global soversion 2.10
+%global soversion 2.11
 
 Name:          dbcsr
 Version:       0.0.0
