@@ -31,10 +31,10 @@ repos:
   rev: v0.3.7
   hooks:
   - id: fprettify
-- repo: https://github.com/cheshirekow/cmake-format-precommit
-  rev: v0.6.13
+- repo: https://github.com/BlankSpruce/gersemi-pre-commit
+  rev: 0.30.0
   hooks:
-  - id: cmake-format
+  - id: gersemi
 - repo: local
   hooks:
   - id: check-header
