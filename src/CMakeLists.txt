@@ -102,61 +102,82 @@ add_fypp_sources(
   utils/dbcsr_min_heap.F
   utils/dbcsr_string_utilities.F
   utils/dbcsr_toollib.F
-  work/dbcsr_work_operations.F)
+  work/dbcsr_work_operations.F
+)
 
-set(DBCSR_HIP_AND_CUDA_SRCS
-    acc/libsmm_acc/libsmm_acc_benchmark.cpp
-    acc/libsmm_acc/libsmm_acc_init.cpp
-    acc/libsmm_acc/libsmm_acc.cpp
-    acc/cuda_hip/calculate_norms.cpp
-    acc/cuda_hip/acc_blas.cpp
-    acc/cuda_hip/acc_dev.cpp
-    acc/cuda_hip/acc_error.cpp
-    acc/cuda_hip/acc_event.cpp
-    acc/cuda_hip/acc_utils.cpp
-    acc/cuda_hip/acc_init.cpp
-    acc/cuda_hip/acc_mem.cpp
-    acc/cuda_hip/acc_stream.cpp)
+set(
+  DBCSR_HIP_AND_CUDA_SRCS
+  acc/libsmm_acc/libsmm_acc_benchmark.cpp
+  acc/libsmm_acc/libsmm_acc_init.cpp
+  acc/libsmm_acc/libsmm_acc.cpp
+  acc/cuda_hip/calculate_norms.cpp
+  acc/cuda_hip/acc_blas.cpp
+  acc/cuda_hip/acc_dev.cpp
+  acc/cuda_hip/acc_error.cpp
+  acc/cuda_hip/acc_event.cpp
+  acc/cuda_hip/acc_utils.cpp
+  acc/cuda_hip/acc_init.cpp
+  acc/cuda_hip/acc_mem.cpp
+  acc/cuda_hip/acc_stream.cpp
+)
 
-set(DBCSR_CUDA_SRCS ${DBCSR_HIP_AND_CUDA_SRCS} acc/cuda/acc_cuda.cpp
-                    acc/cuda/dbcsr_cuda_nvtx_cu.cpp)
+set(
+  DBCSR_CUDA_SRCS
+  ${DBCSR_HIP_AND_CUDA_SRCS}
+  acc/cuda/acc_cuda.cpp
+  acc/cuda/dbcsr_cuda_nvtx_cu.cpp
+)
 
 set(DBCSR_HIP_SRCS ${DBCSR_HIP_AND_CUDA_SRCS} acc/hip/acc_hip.cpp)
 
-if (USE_ACCEL STREQUAL "hip")
-  set_source_files_properties(acc/cuda_hip/calculate_norms.cpp
-                              PROPERTIES LANGUAGE HIP)
-  set_source_files_properties(acc/cuda_hip/calculate_norms.cpp
-                              PROPERTIES COMPILE_FLAGS "-fPIE")
-elseif (USE_ACCEL STREQUAL "cuda")
-  set_source_files_properties(acc/cuda_hip/calculate_norms.cpp
-                              PROPERTIES LANGUAGE CUDA)
-  set_source_files_properties(acc/cuda_hip/calculate_norms.cpp
-                              PROPERTIES COMPILE_FLAGS "--x cu")
-endif ()
+if(USE_ACCEL STREQUAL "hip")
+  set_source_files_properties(
+    acc/cuda_hip/calculate_norms.cpp
+    PROPERTIES LANGUAGE HIP
+  )
+  set_source_files_properties(
+    acc/cuda_hip/calculate_norms.cpp
+    PROPERTIES COMPILE_FLAGS "-fPIE"
+  )
+elseif(USE_ACCEL STREQUAL "cuda")
+  set_source_files_properties(
+    acc/cuda_hip/calculate_norms.cpp
+    PROPERTIES LANGUAGE CUDA
+  )
+  set_source_files_properties(
+    acc/cuda_hip/calculate_norms.cpp
+    PROPERTIES COMPILE_FLAGS "--x cu"
+  )
+endif()
 
 # set the __SHORT_FILE__ per file for dbcsr sources
-foreach (dbcsr_src ${DBCSR_FORTRAN_SRCS})
+foreach(dbcsr_src ${DBCSR_FORTRAN_SRCS})
   # add_fypp_sources returns a path in the current binary dir
   get_filename_component(short_file "${dbcsr_src}" NAME)
   set_source_files_properties(
-    ${dbcsr_src} PROPERTIES COMPILE_DEFINITIONS __SHORT_FILE__="${short_file}")
-endforeach ()
+    ${dbcsr_src}
+    PROPERTIES COMPILE_DEFINITIONS __SHORT_FILE__="${short_file}"
+  )
+endforeach()
 
 # override -Werror for certain translation units
-if ((CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
-    AND (CMAKE_Fortran_COMPILER_VERSION VERSION_GREATER_EQUAL 10))
-  set_source_files_properties(mpi/dbcsr_mpiwrap.F PROPERTIES COMPILE_FLAGS
-                                                             -Wno-error)
-endif ()
+if(
+  (CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
+  AND (CMAKE_Fortran_COMPILER_VERSION VERSION_GREATER_EQUAL 10)
+)
+  set_source_files_properties(
+    mpi/dbcsr_mpiwrap.F
+    PROPERTIES COMPILE_FLAGS -Wno-error
+  )
+endif()
 
 set(DBCSR_SRCS ${DBCSR_FORTRAN_SRCS})
 
-if (USE_ACCEL STREQUAL "cuda")
+if(USE_ACCEL STREQUAL "cuda")
   set(DBCSR_SRCS ${DBCSR_SRCS} ${DBCSR_CUDA_SRCS})
-elseif (USE_ACCEL STREQUAL "hip")
+elseif(USE_ACCEL STREQUAL "hip")
   set(DBCSR_SRCS ${DBCSR_SRCS} ${DBCSR_HIP_SRCS})
-endif ()
+endif()
 
 # =================================================================================================
 # DBCSR LIBRARY
@@ -166,21 +187,25 @@ add_library(dbcsr ${DBCSR_SRCS})
 # linking process
 set_target_properties(
   dbcsr
-  PROPERTIES VERSION ${dbcsr_VERSION}
-             SOVERSION ${dbcsr_APIVERSION}
-             POSITION_INDEPENDENT_CODE ON)
+  PROPERTIES
+    VERSION ${dbcsr_VERSION}
+    SOVERSION ${dbcsr_APIVERSION}
+    POSITION_INDEPENDENT_CODE ON
+)
 
-if (USE_ACCEL STREQUAL "hip")
+if(USE_ACCEL STREQUAL "hip")
   set_target_properties(dbcsr PROPERTIES HIP_ARCHITECTURES "${ACC_ARCH_NUMBER}")
-elseif (USE_ACCEL STREQUAL "cuda")
-  set_target_properties(dbcsr PROPERTIES CUDA_ARCHITECTURES
-                                         "${ACC_ARCH_NUMBER}")
-endif ()
+elseif(USE_ACCEL STREQUAL "cuda")
+  set_target_properties(
+    dbcsr
+    PROPERTIES CUDA_ARCHITECTURES "${ACC_ARCH_NUMBER}"
+  )
+endif()
 
 # Compile libxs_jit.F: provides LIBXS_JIT module with backend-aware dispatch.
 # Must be compiled by the consumer so preprocessor defines (__MKL, __LIBXSMM)
 # match the consumer's configuration.
-if (USE_LIBXS)
+if(USE_LIBXS)
   get_target_property(_libxs_incdirs libxs::libxs INTERFACE_INCLUDE_DIRECTORIES)
   # only the package found, as another LIBXS may be installed as well
   find_path(
@@ -190,24 +215,26 @@ if (USE_LIBXS)
     NO_DEFAULT_PATH NO_CACHE)
   if (NOT _libxs_jit_dir)
     message(FATAL_ERROR "libxs_jit.F not found (libxs: ${libxs_DIR})")
-  endif ()
+  endif()
   message(STATUS "Using libxs: ${libxs_DIR}")
   message(STATUS "Compiling ${_libxs_jit_dir}/libxs_jit.F")
   target_sources(dbcsr PRIVATE "${_libxs_jit_dir}/libxs_jit.F")
   unset(_libxs_jit_dir)
   unset(_libxs_incdirs)
-endif ()
+endif()
 
 target_compile_definitions(
   dbcsr
-  PRIVATE __STATM_TOTAL
-          $<$<BOOL:${USE_LIBXS}>:__LIBXS>
-          $<$<BOOL:${USE_LIBXS}>:__BLAS>
-          $<$<BOOL:${USE_MPI}>:__parallel>
-          $<$<BOOL:${USE_MPI_F08}>:__USE_MPI_F08>
-          $<$<BOOL:${APPLE}>:__NO_STATM_ACCESS>
-          $<$<CONFIG:Release>:NDEBUG>
-          $<$<BOOL:${USE_LIBXSMM}>:__LIBXSMM>)
+  PRIVATE
+    __STATM_TOTAL
+    $<$<BOOL:${USE_LIBXS}>:__LIBXS>
+    $<$<BOOL:${USE_LIBXS}>:__BLAS>
+    $<$<BOOL:${USE_MPI}>:__parallel>
+    $<$<BOOL:${USE_MPI_F08}>:__USE_MPI_F08>
+    $<$<BOOL:${APPLE}>:__NO_STATM_ACCESS>
+    $<$<CONFIG:Release>:NDEBUG>
+    $<$<BOOL:${USE_LIBXSMM}>:__LIBXSMM>
+)
 
 # Instead of resetting the compiler for MPI, we are adding the compiler flags
 # otherwise added by the mpifort-wrapper directly; based on hints from:
@@ -218,39 +245,43 @@ target_compile_definitions(
 # as well, therefore: PUBLIC
 target_link_libraries(
   dbcsr
-  PUBLIC $<$<BOOL:${USE_MPI}>:MPI::MPI_Fortran>
-         ${LAPACK_LIBRARIES}
-         $<$<BOOL:${USE_LIBXS}>:libxs::libxs>
-         ${BLAS_LIBRARIES}
-         $<$<BOOL:${USE_LIBXSMM}>:libxsmm::libxsmm>
-         $<$<BOOL:${USE_OPENMP}>:OpenMP::OpenMP_C>
-         $<$<BOOL:${USE_OPENMP}>:OpenMP::OpenMP_CXX>
-         $<$<BOOL:${USE_OPENMP}>:OpenMP::OpenMP_Fortran>)
+  PUBLIC
+    $<$<BOOL:${USE_MPI}>:MPI::MPI_Fortran>
+    ${LAPACK_LIBRARIES}
+    $<$<BOOL:${USE_LIBXS}>:libxs::libxs>
+    ${BLAS_LIBRARIES}
+    $<$<BOOL:${USE_LIBXSMM}>:libxsmm::libxsmm>
+    $<$<BOOL:${USE_OPENMP}>:OpenMP::OpenMP_C>
+    $<$<BOOL:${USE_OPENMP}>:OpenMP::OpenMP_CXX>
+    $<$<BOOL:${USE_OPENMP}>:OpenMP::OpenMP_Fortran>
+)
 
-if (BLAS_LIBRARIES MATCHES "mkl_")
+if(BLAS_LIBRARIES MATCHES "mkl_")
   target_compile_definitions(dbcsr PRIVATE __MKL)
-endif ()
+endif()
 
-if (APPLE)
-  if (BLAS_LIBRARIES MATCHES "Accelerate")
+if(APPLE)
+  if(BLAS_LIBRARIES MATCHES "Accelerate")
     target_compile_definitions(dbcsr PRIVATE __ACCELERATE)
-  endif ()
-endif ()
+  endif()
+endif()
 
 target_include_directories(
   dbcsr
   PRIVATE base
-  PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
-         $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
-         # make sure dependencies of dbcsr find the dbcsr_api.mod file plus some
-         # files they usually include:
-         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
-         $<INSTALL_INTERFACE:${CMAKE_INSTALL_Fortran_MODULES}>)
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
+    # make sure dependencies of dbcsr find the dbcsr_api.mod file plus some
+    # files they usually include:
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_Fortran_MODULES}>
+)
 # do not export those includes, but some srcs do an unprefixed include
 
 set_target_properties(dbcsr PROPERTIES LINKER_LANGUAGE Fortran)
 
-if (USE_MPI)
+if(USE_MPI)
   # Instead of resetting the compiler for MPI, we are adding the compiler flags
   # otherwise added by the mpifort-wrapper directly; based on hints from:
   # https://cmake.org/pipermail/cmake/2012-June/050991.html Here we assume that
@@ -259,164 +290,187 @@ if (USE_MPI)
   # this point. when built against MPI, a dbcsr consumer has to specify the MPI
   # flags as well, therefore: PUBLIC Workaround
   # https://gitlab.kitware.com/cmake/cmake/-/issues/27231
-  get_target_property(dbcsr_mpi_fortran_opts MPI::MPI_Fortran
-                      INTERFACE_COMPILE_OPTIONS)
+  get_target_property(
+    dbcsr_mpi_fortran_opts
+    MPI::MPI_Fortran
+    INTERFACE_COMPILE_OPTIONS
+  )
   # very brittle
-  if (dbcsr_mpi_fortran_opts)
+  if(dbcsr_mpi_fortran_opts)
     set_target_properties(
       MPI::MPI_Fortran
-      PROPERTIES INTERFACE_COMPILE_OPTIONS
-                 "$<$<COMPILE_LANGUAGE:Fortran>:${dbcsr_mpi_fortran_opts}>")
+      PROPERTIES
+        INTERFACE_COMPILE_OPTIONS
+          "$<$<COMPILE_LANGUAGE:Fortran>:${dbcsr_mpi_fortran_opts}>"
+    )
     unset(dbcsr_mpi_fortran_opts)
-  endif ()
-endif ()
+  endif()
+endif()
 
 # todo, make this a bit better with opencl.
-if (USE_ACCEL STREQUAL "cuda" OR USE_ACCEL STREQUAL "hip")
+if(USE_ACCEL STREQUAL "cuda" OR USE_ACCEL STREQUAL "hip")
   add_subdirectory(acc/libsmm_acc)
-endif ()
+endif()
 
 # OpenCL SMM is provided by LIBXSTREAM (no local subdirectory)
 
-if (DBCSR_WITH_ACCEL)
+if(DBCSR_WITH_ACCEL)
   target_compile_definitions(
     dbcsr
-    PRIVATE __DBCSR_ACC
-            $<$<STREQUAL:${USE_ACCEL},cuda>:__CUDA>
-            $<$<STREQUAL:${USE_ACCEL},opencl>:__OPENCL>
-            $<$<STREQUAL:${USE_ACCEL},cuda>:ARCH_NUMBER=${ACC_ARCH_NUMBER}>
-            $<$<STREQUAL:${USE_ACCEL},hip>:__HIP>
-            $<$<STREQUAL:${USE_ACCEL},hip>:ARCH_NUMBER=${ACC_ARCH_NUMBER}>
-            $<$<BOOL:${WITH_CUDA_PROFILING}>:__CUDA_PROFILING>
-            $<$<BOOL:${WITH_HIP_PROFILING}>:__HIP_PROFILING>)
+    PRIVATE
+      __DBCSR_ACC
+      $<$<STREQUAL:${USE_ACCEL},cuda>:__CUDA>
+      $<$<STREQUAL:${USE_ACCEL},opencl>:__OPENCL>
+      $<$<STREQUAL:${USE_ACCEL},cuda>:ARCH_NUMBER=${ACC_ARCH_NUMBER}>
+      $<$<STREQUAL:${USE_ACCEL},hip>:__HIP>
+      $<$<STREQUAL:${USE_ACCEL},hip>:ARCH_NUMBER=${ACC_ARCH_NUMBER}>
+      $<$<BOOL:${WITH_CUDA_PROFILING}>:__CUDA_PROFILING>
+      $<$<BOOL:${WITH_HIP_PROFILING}>:__HIP_PROFILING>
+  )
 
-  if (USE_ACCEL STREQUAL "opencl")
+  if(USE_ACCEL STREQUAL "opencl")
     target_compile_definitions(dbcsr PRIVATE __LIBXSTREAM)
     # OpenCL backend: LIBSMM from LIBXSTREAM, which enumerates its sources and
     # kernels and generates the kernel header; ACC from the LIBXSTREAM library
     libxstream_add_smm(dbcsr)
-  endif ()
+  endif()
 
   target_link_libraries(
     dbcsr
-    PRIVATE $<$<STREQUAL:${USE_ACCEL},cuda>:CUDA::cudart>
-            $<$<STREQUAL:${USE_ACCEL},cuda>:CUDA::cuda_driver>
-            $<$<STREQUAL:${USE_ACCEL},cuda>:CUDA::cublas>
-            $<$<STREQUAL:${USE_ACCEL},cuda>:CUDA::nvrtc>
-            $<$<BOOL:${WITH_CUDA_PROFILING}>:CUDA::nvToolsExt>
-            $<$<STREQUAL:${USE_ACCEL},hip>:roc::hipblas>
-            $<$<STREQUAL:${USE_ACCEL},hip>:hiprtc::hiprtc>
-            $<$<STREQUAL:${USE_ACCEL},hip>:hip::host>
-            $<$<BOOL:${WITH_HIP_PROFILING}>:roctx64>
-            $<$<BOOL:${WITH_HIP_PROFILING}>:roctracer64>
-            $<$<STREQUAL:${USE_ACCEL},opencl>:OpenCL::OpenCL>
-            $<$<STREQUAL:${USE_ACCEL},opencl>:libxstream::libxstream>)
-endif ()
+    PRIVATE
+      $<$<STREQUAL:${USE_ACCEL},cuda>:CUDA::cudart>
+      $<$<STREQUAL:${USE_ACCEL},cuda>:CUDA::cuda_driver>
+      $<$<STREQUAL:${USE_ACCEL},cuda>:CUDA::cublas>
+      $<$<STREQUAL:${USE_ACCEL},cuda>:CUDA::nvrtc>
+      $<$<BOOL:${WITH_CUDA_PROFILING}>:CUDA::nvToolsExt>
+      $<$<STREQUAL:${USE_ACCEL},hip>:roc::hipblas>
+      $<$<STREQUAL:${USE_ACCEL},hip>:hiprtc::hiprtc>
+      $<$<STREQUAL:${USE_ACCEL},hip>:hip::host>
+      $<$<BOOL:${WITH_HIP_PROFILING}>:roctx64>
+      $<$<BOOL:${WITH_HIP_PROFILING}>:roctracer64>
+      $<$<STREQUAL:${USE_ACCEL},opencl>:OpenCL::OpenCL>
+      $<$<STREQUAL:${USE_ACCEL},opencl>:libxstream::libxstream>
+  )
+endif()
 
 # =================================================================================================
 # DBCSR's C API
-if (WITH_C_API)
+if(WITH_C_API)
   # Build the C API as a separate library
   add_fypp_sources(DBCSR_C_SRCS dbcsr.h dbcsr_api_c.F
-                   tensors/dbcsr_tensor_api_c.F tensors/dbcsr_tensor.h)
+                   tensors/dbcsr_tensor_api_c.F tensors/dbcsr_tensor.h
+  )
 
   add_library(dbcsr_c ${DBCSR_C_SRCS})
   set_target_properties(dbcsr_c PROPERTIES LINKER_LANGUAGE Fortran)
 
   set_target_properties(
     dbcsr_c
-    PROPERTIES VERSION ${dbcsr_VERSION}
-               SOVERSION ${dbcsr_APIVERSION}
-               POSITION_INDEPENDENT_CODE ON)
+    PROPERTIES
+      VERSION ${dbcsr_VERSION}
+      SOVERSION ${dbcsr_APIVERSION}
+      POSITION_INDEPENDENT_CODE ON
+  )
 
   target_link_libraries(dbcsr_c PUBLIC dbcsr MPI::MPI_C) # the C API always
-                                                         # needs MPI
+  # needs MPI
   target_include_directories(
     dbcsr_c
-    PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}> # change order so
-                                                          # compiler
-           # first checks binary directory
-           $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
-           $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
-endif ()
+    PUBLIC
+      $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}> # change order so
+      # compiler
+      # first checks binary directory
+      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+      $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+  )
+endif()
 
 # =================================================================================================
 # INSTALL
 
 # Install targets
 install(TARGETS dbcsr EXPORT dbcsr-targets)
-install(FILES "${CMAKE_CURRENT_BINARY_DIR}/dbcsr_api.mod"
-        DESTINATION "${CMAKE_INSTALL_Fortran_MODULES}")
-install(FILES "${CMAKE_CURRENT_BINARY_DIR}/dbcsr_tensor_api.mod"
-        DESTINATION "${CMAKE_INSTALL_Fortran_MODULES}")
+install(
+  FILES "${CMAKE_CURRENT_BINARY_DIR}/dbcsr_api.mod"
+  DESTINATION "${CMAKE_INSTALL_Fortran_MODULES}"
+)
+install(
+  FILES "${CMAKE_CURRENT_BINARY_DIR}/dbcsr_tensor_api.mod"
+  DESTINATION "${CMAKE_INSTALL_Fortran_MODULES}"
+)
 
-if (WITH_C_API)
+if(WITH_C_API)
+  install(TARGETS dbcsr_c EXPORT dbcsr-targets COMPONENT C)
   install(
-    TARGETS dbcsr_c
-    EXPORT dbcsr-targets
-    COMPONENT C)
-  install(
-    FILES "${CMAKE_CURRENT_BINARY_DIR}/dbcsr.h"
-          "${CMAKE_CURRENT_BINARY_DIR}/tensors/dbcsr_tensor.h"
+    FILES
+      "${CMAKE_CURRENT_BINARY_DIR}/dbcsr.h"
+      "${CMAKE_CURRENT_BINARY_DIR}/tensors/dbcsr_tensor.h"
     COMPONENT C
-    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
-endif ()
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+  )
+endif()
 
-if (USE_ACCEL STREQUAL "opencl")
-  foreach (FILE ${DBCSR_ACC_HEADER})
+if(USE_ACCEL STREQUAL "opencl")
+  foreach(FILE ${DBCSR_ACC_HEADER})
     cmake_path(GET FILE PARENT_PATH SUBDIR)
     install(FILES "${FILE}" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/${SUBDIR}")
-  endforeach ()
-endif ()
+  endforeach()
+endif()
 
 # Record dependency prefixes for the installed config. Derive from <pkg>_DIR
 # (points to lib/cmake/<pkg>/) -> three levels up.
-if (libxs_DIR)
+if(libxs_DIR)
   cmake_path(GET libxs_DIR PARENT_PATH _tmp)
   cmake_path(GET _tmp PARENT_PATH _tmp)
   cmake_path(GET _tmp PARENT_PATH LIBXSROOT)
-endif ()
-if (libxstream_DIR)
+endif()
+if(libxstream_DIR)
   cmake_path(GET libxstream_DIR PARENT_PATH _tmp)
   cmake_path(GET _tmp PARENT_PATH _tmp)
   cmake_path(GET _tmp PARENT_PATH LIBXSTREAMROOT)
-endif ()
-if (libxsmm_DIR)
+endif()
+if(libxsmm_DIR)
   cmake_path(GET libxsmm_DIR PARENT_PATH _tmp)
   cmake_path(GET _tmp PARENT_PATH _tmp)
   cmake_path(GET _tmp PARENT_PATH LIBXSMMROOT)
-endif ()
+endif()
 # lib/<target>/cmake/<name> of a GNU Make build is one level deeper
-foreach (_root LIBXSROOT LIBXSTREAMROOT LIBXSMMROOT)
-  if (${_root})
+foreach(_root LIBXSROOT LIBXSTREAMROOT LIBXSMMROOT)
+  if(${_root})
     cmake_path(GET ${_root} FILENAME _tmp)
-    if (_tmp STREQUAL "lib")
+    if(_tmp STREQUAL "lib")
       cmake_path(GET ${_root} PARENT_PATH ${_root})
-    endif ()
-  endif ()
-endforeach ()
+    endif()
+  endif()
+endforeach()
 # OpenCL may have been found via hints (CMPLR_ROOT, CUDA_PATH) a consumer lacks
-if (OpenCL_INCLUDE_DIR AND OpenCL_LIBRARY)
+if(OpenCL_INCLUDE_DIR AND OpenCL_LIBRARY)
   set(OPENCL_INCDIR "${OpenCL_INCLUDE_DIR}")
   cmake_path(GET OpenCL_LIBRARY PARENT_PATH OPENCL_LIBDIR)
-endif ()
+endif()
 unset(_tmp)
 
 configure_package_config_file(
   "${PROJECT_SOURCE_DIR}/cmake/dbcsr-config.cmake.in"
   "${CMAKE_CURRENT_BINARY_DIR}/dbcsr-config.cmake"
-  INSTALL_DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}")
+  INSTALL_DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+)
 
 write_basic_package_version_file(
   "${CMAKE_CURRENT_BINARY_DIR}/dbcsr-config-version.cmake"
   VERSION "${PROJECT_VERSION}"
-  COMPATIBILITY SameMajorVersion)
+  COMPATIBILITY SameMajorVersion
+)
 
 install(
   EXPORT dbcsr-targets
   NAMESPACE "DBCSR::"
-  DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}")
+  DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+)
 
-install(FILES "${CMAKE_CURRENT_BINARY_DIR}/dbcsr-config.cmake"
-              "${CMAKE_CURRENT_BINARY_DIR}/dbcsr-config-version.cmake"
-        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}")
+install(
+  FILES
+    "${CMAKE_CURRENT_BINARY_DIR}/dbcsr-config.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/dbcsr-config-version.cmake"
+  DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+)
