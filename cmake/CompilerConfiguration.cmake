@@ -120,14 +120,15 @@ endif ()
 # ==============================================================================
 
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+  # Add -Wno-error=deprecated-declarations for CUDA 13.0+, see https://github.com/cp2k/dbcsr/issues/810
   set(CMAKE_CXX_FLAGS_RELEASE
-      "-O3 -g -funroll-loops -Wall -Wextra -Werror -Wno-missing-field-initializers"
+      "-O3 -g -funroll-loops -Wall -Wextra -Werror -Wno-missing-field-initializers -Wno-error=deprecated-declarations"
   )
   set(CMAKE_CXX_FLAGS_COVERAGE
-      "-O0 -g --coverage -Wall -Wextra -Werror -Wno-missing-field-initializers")
+      "-O0 -g --coverage -Wall -Wextra -Werror -Wno-missing-field-initializers -Wno-error=deprecated-declarations")
   if (USE_ASAN)
     set(CMAKE_CXX_FLAGS_DEBUG
-        "-O2 -ggdb -Wall -Wextra -Werror -Wno-missing-field-initializers -fsanitize=undefined -fsanitize=address -fsanitize-recover=all"
+        "-O2 -ggdb -Wall -Wextra -Werror -Wno-missing-field-initializers -fsanitize=undefined -fsanitize=address -fsanitize-recover=all -Wno-error=deprecated-declarations"
     )
     if ((NOT USE_MPI) OR (NOT "${MPI_Fortran_LIBRARY_VERSION_STRING}" MATCHES
                           "Open MPI"))
@@ -135,7 +136,7 @@ if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     endif ()
   else ()
     set(CMAKE_CXX_FLAGS_DEBUG
-        "-O0 -ggdb -Wall -Wextra -Werror -Wno-missing-field-initializers")
+        "-O0 -ggdb -Wall -Wextra -Werror -Wno-missing-field-initializers -Wno-error=deprecated-declarations")
   endif ()
 
 elseif (CMAKE_CXX_COMPILER_ID MATCHES "Clang|AppleClang")
