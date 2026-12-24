@@ -154,19 +154,18 @@ endif()
 # ==============================================================================
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-  # Add -Wno-error=deprecated-declarations for CUDA 13.0+, see https://github.com/cp2k/dbcsr/issues/810
   set(
     CMAKE_CXX_FLAGS_RELEASE
-    "-O3 -g -funroll-loops -Wall -Wextra -Werror -Wno-missing-field-initializers -Wno-error=deprecated-declarations"
+    "-O3 -g -funroll-loops -Wall -Wextra -Werror -Wno-missing-field-initializers"
   )
   set(
     CMAKE_CXX_FLAGS_COVERAGE
-    "-O0 -g --coverage -Wall -Wextra -Werror -Wno-missing-field-initializers -Wno-error=deprecated-declarations"
+    "-O0 -g --coverage -Wall -Wextra -Werror -Wno-missing-field-initializers"
   )
   if(USE_ASAN)
     set(
       CMAKE_CXX_FLAGS_DEBUG
-      "-O2 -ggdb -Wall -Wextra -Werror -Wno-missing-field-initializers -fsanitize=undefined -fsanitize=address -fsanitize-recover=all -Wno-error=deprecated-declarations"
+      "-O2 -ggdb -Wall -Wextra -Werror -Wno-missing-field-initializers -fsanitize=undefined -fsanitize=address -fsanitize-recover=all"
     )
     if(
       (NOT USE_MPI)
@@ -177,7 +176,7 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   else()
     set(
       CMAKE_CXX_FLAGS_DEBUG
-      "-O0 -ggdb -Wall -Wextra -Werror -Wno-missing-field-initializers -Wno-error=deprecated-declarations"
+      "-O0 -ggdb -Wall -Wextra -Werror -Wno-missing-field-initializers"
     )
   endif()
 
