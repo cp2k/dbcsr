@@ -183,8 +183,8 @@ inline void jit_kernel(ACC_DRV(function) & kern_func, libsmm_acc_algo algo, int 
   delete[] code;
   ACC_DRV_CALL(ModuleGetFunction, (&kern_func, module, lowered_kernel_name));
 
-  // Set shared memory configuration
-#if defined(__CUDA)
+#if defined(__CUDA) && (ARCH_NUMBER == 35 || ARCH_NUMBER == 37)
+  // Only Kepler supports configurable shared memory bank widths.
   ACC_DRV_CALL(FuncSetSharedMemConfig, (kern_func, ACC_DRV(SharedMemBankSizeEightByte)));
 #endif
 
@@ -432,8 +432,8 @@ void jit_transpose_handle(ACC_DRV(function) & kern_func, int m, int n) {
   delete[] code;
   ACC_DRV_CALL(ModuleGetFunction, (&kern_func, module, lowered_kernel_name));
 
-  // Set shared memory configuration
-#if defined(__CUDA)
+#if defined(__CUDA) && (ARCH_NUMBER == 35 || ARCH_NUMBER == 37)
+  // Only Kepler supports configurable shared memory bank widths.
   ACC_DRV_CALL(FuncSetSharedMemConfig, (kern_func, ACC_DRV(SharedMemBankSizeEightByte)));
 #endif
 
